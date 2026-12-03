@@ -1,0 +1,48 @@
+name: Build e publicação
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    name: pnpm build:web → branch deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - name: Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Dependências
+        run: pnpm install --frozen-lockfile
+
+      - name: Build para a web
+        run: pnpm build:web
+
+      # O Hostinger faz pull desta branch para public_html/ft-tune/ — o mesmo
+      # arranjo do FT-Loop. Sem force_orphan: o pull de lá precisa ser
+      # fast-forward, e force-push já quebrou o deploy do FT-Loop uma vez.
+      - name: Publica o build na branch deploy
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: deploy
+          publish_dir: ./dist/web/ft-tune
+          force_orphan: false
+          commit_message: 'deploy: publica o build de ${{ github.sha }}'

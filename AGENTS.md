@@ -65,6 +65,18 @@ pnpm shots         # doc screenshots
 - `tests/pages.spec.js` — termos e privacidade: estrutura, tema e links.
 - `tests/shots.spec.js` — capturas de tela em `docs/shots/`.
 
+O CI (`.github/workflows/test.yml`) roda `pnpm test` em push/PR; localmente o
+Playwright usa o Edge instalado, no CI o Chromium do Playwright.
+
+## Publicação
+
+- `pnpm build:web` gera `dist/web/ft-tune/` (e o zip com o prefixo `ft-tune/`)
+  para upload manual em `public_html/ft-tune/`.
+- Todo push em `main` dispara `.github/workflows/publish-deploy.yml`, que publica
+  `dist/web/ft-tune/` na branch `deploy`; o Hostinger faz pull dessa branch.
+  Não usar `force_orphan` — o pull de lá precisa ser fast-forward.
+- `flytech.dev/ft-tune/` só muda depois desse pull: build local não publica.
+
 Persistência: `localStorage['fttune.settings.v1']` (a última escolha é gravada
 no `pagehide`) e `localStorage['fttune.theme']`.
 

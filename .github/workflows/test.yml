@@ -1,0 +1,52 @@
+name: Testes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: pnpm test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - name: Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Dependências
+        run: pnpm install --frozen-lockfile
+
+      # O servidor de teste usa o Chromium do Playwright; localmente o
+      # playwright.config.js prefere o Edge já instalado na máquina.
+      - name: Chromium do Playwright
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Suíte completa
+        run: pnpm test
+
+      - name: Capturas do mostrador
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots-${{ github.run_id }}
+          path: docs/shots
+          if-no-files-found: ignore
+          retention-days: 7

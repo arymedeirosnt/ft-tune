@@ -3,8 +3,12 @@ import { resolve } from 'node:path';
 
 const PORT = 4175;
 
-// O Chromium só aceita um arquivo de áudio falso por instância; os testes que
-// precisam de outra frequência sobem o próprio browser (ver tests/detect.spec.js).
+// Local usa o Edge já instalado; no CI (ubuntu) o Chromium do Playwright é o
+// único disponível. PW_CHANNEL força um canal específico quando necessário.
+const CHANNEL = process.env.PW_CHANNEL || (process.env.CI ? undefined : 'msedge');
+
+// O Chromium aceita um único arquivo de áudio falso por instância: todos os
+// testes de fluxo compartilham o tom de referência de 440 Hz.
 const AUDIO = resolve('fixtures/a4-440.wav');
 
 export default defineConfig({
@@ -17,7 +21,7 @@ export default defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
     viewport: { width: 1280, height: 900 },
-    channel: 'msedge',
+    channel: CHANNEL,
     permissions: ['microphone'],
     serviceWorkers: 'block',
     launchOptions: {
