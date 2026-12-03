@@ -1,0 +1,22 @@
+{
+  "appId": "dev.flytech.fttune",
+  "appName": "FT-Tune",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#08080A"
+  },
+  "ios": {
+    "backgroundColor": "#08080A",
+    "contentInset": "never"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "backgroundColor": "#08080A",
+      "launchShowDuration": 300,
+      "showSpinner": false
+    }
+  }
+}

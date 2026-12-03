@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Política de privacidade — FT-Tune</title>
+<meta name="description" content="Como o FT-Tune trata dados: microfone só quando você manda, análise na memória do aparelho, preferências no navegador, sem conta e sem rastreamento." />
+<meta name="theme-color" content="#08080A" />
+<link rel="canonical" href="https://flytech.dev/ft-tune/privacidade/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Flytech" />
+<meta property="og:url" content="https://flytech.dev/ft-tune/privacidade/" />
+<meta property="og:title" content="Política de privacidade — FT-Tune" />
+<meta property="og:description" content="O áudio não sai do aparelho. Preferências no navegador. Sem conta, sem cookies de rastreamento." />
+<meta property="og:image" content="https://flytech.dev/ft-tune/icons/icon-512.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="../icons/icon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="../styles.css" />
+<link rel="stylesheet" href="../pages.css" />
+<script>
+  try {
+    if (localStorage.getItem('fttune.theme') === 'light') {
+      document.documentElement.dataset.theme = 'light';
+    }
+  } catch (error) {}
+</script>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <span class="ambient-blob b1"></span>
+    <span class="ambient-blob b2"></span>
+    <span class="ambient-grid"></span>
+    <span class="ambient-grain"></span>
+  </div>
+
+  <div class="doc">
+    <header class="doc-head">
+      <a class="site-brand" href="https://flytech.dev" target="_blank" rel="noopener noreferrer" aria-label="Flytech — abrir flytech.dev">
+        <img class="site-brand-logo site-brand-logo--dark" src="../icons/flytech-logo.png" alt="Flytech" width="154" height="22" />
+        <img class="site-brand-logo site-brand-logo--light" src="../icons/flytech-logo-ink.png" alt="" width="154" height="22" aria-hidden="true" />
+        <i class="site-brand-caption">Tecnologia e gestão</i>
+      </a>
+      <nav class="doc-nav" aria-label="Páginas do FT-Tune">
+        <a href="../">Afinador</a>
+        <a href="../termos/">Termos</a>
+        <a href="./" aria-current="page">Privacidade</a>
+      </nav>
+      <button class="theme-toggle theme-toggle--inline" id="theme-toggle" type="button" aria-pressed="false" aria-label="Ativar tema claro" title="Tema claro">
+        <svg class="ico-sun" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.1" />
+          <path d="M12 2.9v2.2M12 18.9v2.2M2.9 12h2.2M18.9 12h2.2M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6" />
+        </svg>
+        <svg class="ico-moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20.2 14.8A8.6 8.6 0 0 1 9.2 3.8a8.6 8.6 0 1 0 11 11Z" />
+        </svg>
+      </button>
+    </header>
+
+    <main class="doc-main">
+      <div class="doc-hero">
+        <p class="doc-kicker"><b>Privacidade</b> · versão 1 · 3 de dezembro de 2026</p>
+        <h1>Política de privacidade</h1>
+        <p class="doc-lede">
+          O FT-Tune escuta o microfone apenas enquanto você pede e analisa o som dentro do
+          seu aparelho. Nada do que você toca é gravado, transmitido ou guardado — e não
+          existe conta para criar.
+        </p>
+        <div class="doc-actions">
+          <a class="doc-cta" href="../">
+            Abrir o afinador
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </a>
+          <a class="doc-ghost" href="../termos/">Termos de uso</a>
+        </div>
+      </div>
+
+      <div class="doc-grid">
+        <nav class="doc-toc" aria-label="Nesta página">
+          <p>Nesta página</p>
+          <ol>
+            <li><a href="#resumo">Resumo em uma frase</a></li>
+            <li><a href="#audio">Microfone e áudio</a></li>
+            <li><a href="#tom">Tom de referência</a></li>
+            <li><a href="#navegador">O que fica no navegador</a></li>
+            <li><a href="#servidor">O que o servidor vê</a></li>
+            <li><a href="#terceiros">Cookies e terceiros</a></li>
+            <li><a href="#anuncios">Se houver anúncios</a></li>
+            <li><a href="#direitos">Seus direitos</a></li>
+            <li><a href="#criancas">Crianças</a></li>
+            <li><a href="#contato">Contato e mudanças</a></li>
+          </ol>
+        </nav>
+
+        <article class="prose">
+          <h2 id="resumo">Resumo em uma frase</h2>
+          <div class="callout">
+            <b>O áudio não sai do seu aparelho</b>
+            <span>
+              O FT-Tune não tem servidor de áudio, não grava, não faz upload, não pede login
+              e não usa cookies de rastreamento. O que existe de dado é a sua preferência de
+              interface, guardada no próprio navegador.
+            </span>
+          </div>
+
+          <h2 id="audio">Microfone e áudio</h2>
+          <p>
+            O FT-Tune só pede acesso ao microfone quando você pressiona <b>OUVIR</b> (ou escolhe
+            uma entrada no chip <b>IN</b>). O navegador mostra o pedido de permissão; se você
+            recusar, o app continua abrindo e só a escuta fica indisponível.
+          </p>
+          <ul>
+            <li><b>Análise local.</b> O som é captado por um <code>AudioContext</code> e analisado quadro a quadro por um detector de altura (YIN) na memória do aparelho.</li>
+            <li><b>Sem gravação.</b> O app não guarda áudio em disco nem em memória além do instante da leitura: não existe botão de gravar, arquivo ou histórico de som.</li>
+            <li><b>Sem upload.</b> Nenhum áudio é transmitido por rede — nem para a Flytech, nem para terceiros. Não existe endpoint de áudio no servidor.</li>
+            <li><b>Processamento desligado.</b> O app desativa cancelamento de eco, supressão de ruído e ganho automático do navegador, porque esses ajustes distorcem a leitura de afinação.</li>
+            <li><b>Saída de áudio.</b> O pouco som que sai vem do tom de referência, gerado no próprio aparelho. Nada é enviado a serviços de transcrição, reconhecimento ou análise.</li>
+          </ul>
+
+          <h2 id="tom">Tom de referência</h2>
+          <p>
+            O tom de referência é um seno sintetizado no seu aparelho, na frequência que você
+            escolher. Ele não depende de arquivo baixado nem de reprodução externa: o navegador
+            gera a onda localmente, e o volume é controlado por você.
+          </p>
+
+          <h2 id="navegador">O que fica no navegador</h2>
+          <p>
+            O FT-Tune usa <b>localStorage</b> e <b>Cache Storage</b> — recursos do próprio
+            navegador, no seu aparelho. Nada disso é transmitido.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Chave</th><th>Para quê</th><th>Tipo</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>fttune.settings.v1</code></td><td>referência de A4, tolerância, suavização, modo, afinação, AUTO, nomenclatura, entrada de áudio e acabamento</td><td>localStorage</td></tr>
+                <tr><td><code>fttune.theme</code></td><td>tema claro ou escuro da interface</td><td>localStorage</td></tr>
+                <tr><td>cache do app</td><td>arquivos do app para funcionar offline</td><td>Cache Storage</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Não há identificador de usuário, e-mail, telefone, localização, contatos, câmera,
+            fotos ou qualquer outro dado pessoal sendo lido ou guardado pelo app.
+          </p>
+
+          <h2 id="servidor">O que o servidor vê</h2>
+          <p>
+            O FT-Tune é servido como arquivos estáticos pela <b>Hostinger</b>, em
+            <code>flytech.dev/ft-tune/</code>. Como todo servidor web, ele registra requisições
+            de acesso — endereço IP, data e hora, página pedida e identificação do navegador —
+            em logs de segurança e de funcionamento. Esses logs são do provedor de hospedagem,
+            não do aplicativo, e não são cruzados com o áudio que você tocou.
+          </p>
+          <p>
+            O app também usa um service worker para guardar os próprios arquivos e funcionar
+            offline. Ele não registra o que você faz: serve apenas para abrir mais rápido e sem
+            internet.
+          </p>
+
+          <h2 id="terceiros">Cookies e terceiros</h2>
+          <ul>
+            <li><b>Cookies.</b> O FT-Tune não cria cookies. A hospedagem pode registrar logs de acesso, como descrito acima.</li>
+            <li><b>Analytics.</b> Hoje não há ferramenta de analytics instalada no app ou nestas páginas.</li>
+            <li><b>Fontes e bibliotecas.</b> O app não carrega fontes, scripts ou imagens de terceiros em tempo de execução: tudo é servido pelo mesmo domínio, sem CDN.</li>
+            <li><b>Publicação do código.</b> O código-fonte é versionado em um repositório privado no GitHub; isso envolve o time de desenvolvimento, não os dados de quem usa o app.</li>
+          </ul>
+
+          <h2 id="anuncios">Se houver anúncios</h2>
+          <p>
+            O FT-Tune é gratuito e pode, no futuro, exibir anúncios ou medir audiência. Se
+            isso acontecer:
+          </p>
+          <ul>
+            <li>esta política será atualizada, com data e versão novas;</li>
+            <li>anúncios aparecerão apenas nas páginas de conteúdo e nunca no console do afinador;</li>
+            <li>onde a lei exigir, haverá pedido de consentimento antes de qualquer anúncio personalizado;</li>
+            <li>o microfone nunca será usado para publicidade.</li>
+          </ul>
+          <p>
+            Enquanto isso não acontecer, não há rastreador de publicidade no app nem nestas
+            páginas.
+          </p>
+
+          <h2 id="direitos">Seus direitos</h2>
+          <p>
+            Como o app não coleta dados pessoais em servidor, a maior parte do que existiria
+            para acessar ou apagar já está sob seu controle:
+          </p>
+          <ul>
+            <li><b>Ver o que está salvo.</b> No painel do navegador: Aplicativo → Armazenamento local.</li>
+            <li><b>Apagar as preferências.</b> Em <b>CALIBRAÇÃO</b>, o botão <b>VOLTAR AO PADRÃO</b> restaura os valores, ou use “limpar dados do site” no navegador.</li>
+            <li><b>Apagar tudo.</b> Limpar dados do site remove preferências e o cache. No app Android ou iOS, desinstalar o aplicativo remove os dados do app.</li>
+            <li><b>Pedir informação.</b> Se você acredita que algum dado seu foi tratado fora do aparelho, escreva para o contato abaixo; respondemos em até 30 dias.</li>
+          </ul>
+          <p>
+            A base legal para o pouco que existe é o seu consentimento (permissão de
+            microfone) e o legítimo interesse na segurança do serviço (logs de acesso do
+            provedor). O FT-Tune não vende, não aluga e não compartilha dados pessoais.
+          </p>
+
+          <h2 id="criancas">Crianças</h2>
+          <p>
+            O FT-Tune não é direcionado a menores de 13 anos e não coleta dados de crianças.
+            Como não há conta nem envio de áudio, o uso por um menor depende apenas da
+            autorização de quem responde por ele.
+          </p>
+
+          <h2 id="contato">Contato e mudanças</h2>
+          <p>
+            Dúvidas sobre esta política:
+            <a href="mailto:contato@flytech.dev?subject=Privacidade%20do%20FT-Tune">contato@flytech.dev</a>.
+            O responsável pelo tratamento é a Flytech.
+          </p>
+          <p>
+            Quando esta política mudar, a data e a versão no topo mudam junto, e a alteração
+            aparece no histórico abaixo. Mudanças relevantes — como a chegada de anúncios —
+            serão avisadas no próprio app antes de valerem.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Versão</th><th>Data</th><th>O que mudou</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>1</td><td>3 dez 2026</td><td>primeira versão publicada</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="doc-actions" style="margin-top: 34px">
+            <a class="doc-cta" href="../">
+              Abrir o afinador
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </a>
+            <a class="doc-ghost" href="../termos/">Termos de uso</a>
+          </div>
+        </article>
+      </div>
+    </main>
+
+    <footer class="doc-foot">
+      <span>FT-Tune · Flytech</span>
+      <nav class="doc-foot-links" aria-label="Rodapé">
+        <a href="../">Afinador</a>
+        <a href="../privacidade/">Privacidade</a>
+        <a href="../termos/">Termos</a>
+        <a href="https://flytech.dev">flytech.dev</a>
+      </nav>
+    </footer>
+  </div>
+
+  <script type="module" src="../js/pages.js"></script>
+</body>
+</html>
