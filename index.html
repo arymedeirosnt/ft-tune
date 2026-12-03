@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>FT-Tune — afinador cromático de precisão | Flytech</title>
+    <meta
+      name="description"
+      content="Afinador cromático de precisão no navegador: detecta a nota, mede o desvio em cents e reconhece as cordas de guitarra, baixo, violino e ukulele. Roda no aparelho, funciona offline e não envia áudio para a nuvem."
+    />
+    <meta name="theme-color" content="#08080A" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="application-name" content="FT-Tune" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "FT-Tune",
+        "applicationCategory": "MusicApplication",
+        "operatingSystem": "Web, Android, iOS",
+        "description": "Afinador cromático de precisão com detecção de pitch em tempo real, calibração de referência e afinações de guitarra, baixo, violino e ukulele.",
+        "author": { "@type": "Organization", "name": "Flytech", "url": "https://flytech.dev" },
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "BRL" }
+      }
+    </script>
+  </head>
+  <body>
+    <script>
+      // The app shell is fully client-side: JS off means no tuner at all, so
+      // paint the honest message instead of an empty console.
+      document.documentElement.classList.add('js');
+    </script>
+
+    <div class="ambient" aria-hidden="true">
+      <span class="ambient-blob b1"></span>
+      <span class="ambient-blob b2"></span>
+      <div class="ambient-grid"></div>
+      <div class="ambient-grain"></div>
+    </div>
+
+    <main class="stage">
+      <a
+        class="site-brand"
+        href="https://flytech.dev"
+        target="_blank"
+        rel="noopener"
+        aria-label="Flytech — flytech.dev"
+      >
+        <img
+          class="site-brand-logo site-brand-logo--dark"
+          src="icons/flytech-logo.png"
+          alt="Flytech"
+          width="154"
+          height="22"
+        />
+        <img
+          class="site-brand-logo site-brand-logo--light"
+          src="icons/flytech-logo-ink.png"
+          alt=""
+          width="154"
+          height="22"
+          aria-hidden="true"
+        />
+        <i class="site-brand-caption">Tecnologia e gestão</i>
+      </a>
+
+      <button
+        class="theme-toggle"
+        id="theme-toggle"
+        type="button"
+        aria-pressed="false"
+        aria-label="Ativar tema claro"
+        title="Tema claro"
+      >
+        <svg class="ico-sun" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.1" />
+          <path d="M12 2.9v2.2M12 18.9v2.2M2.9 12h2.2M18.9 12h2.2M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6" />
+        </svg>
+        <svg class="ico-moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20.2 14.8A8.6 8.6 0 0 1 9.2 3.8a8.6 8.6 0 1 0 11 11Z" />
+        </svg>
+      </button>
+
+      <section class="pedal" id="pedal" aria-label="Afinador FT-Tune">
+        <span class="screw s-tl" aria-hidden="true"></span>
+        <span class="screw s-tr" aria-hidden="true"></span>
+        <span class="screw s-bl" aria-hidden="true"></span>
+        <span class="screw s-br" aria-hidden="true"></span>
+
+        <header class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48" role="presentation">
+              <defs>
+                <linearGradient id="mk" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#FFA96B" />
+                  <stop offset=".45" stop-color="#FF6B1A" />
+                  <stop offset="1" stop-color="#D93F06" />
+                </linearGradient>
+                <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#fff" stop-opacity=".42" />
+                  <stop offset=".5" stop-color="#fff" stop-opacity="0" />
+                </linearGradient>
+              </defs>
+              <rect x=".75" y=".75" width="46.5" height="46.5" rx="13" fill="url(#mk)" />
+              <rect x=".75" y=".75" width="46.5" height="46.5" rx="13" fill="url(#gloss)" />
+              <rect x="1.25" y="1.25" width="45.5" height="45.5" rx="12.5" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width=".7" />
+              <!-- Diapasão: dois ramos, a haste e a base — a marca do afinador. -->
+              <g fill="none" stroke="#0B0B0D" stroke-width="4.4" stroke-linecap="round">
+                <path d="M17.6 11.6v10.2a6.4 6.4 0 0 0 12.8 0V11.6" />
+                <path d="M24 28.2v5.4" />
+              </g>
+              <rect x="20" y="33.6" width="8" height="2.8" rx="1.4" fill="#0B0B0D" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <p class="brand-name">FT<span class="dot">·</span>TUNE</p>
+            <p><span>FLYTECH</span> AUDIO WORKSPACE</p>
+          </div>
+          <div class="brand-tools">
+            <span class="mic-led" id="mic-led" data-on="false" title="Entrada de áudio">
+              <i></i><b>MIC</b>
+            </span>
+            <button class="icon-btn" id="help-btn" type="button" aria-label="Como usar o FT-Tune" title="Ajuda">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.2a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2Zm.1-12.4c-3 0-5 1.8-5.2 4.6h2.5c.1-1.4 1.1-2.3 2.6-2.3 1.4 0 2.4.8 2.4 2 0 1.1-.6 1.7-1.8 2.5-1.4.9-2 1.8-1.9 3.4h2.5c0-1 .4-1.5 1.6-2.3 1.5-1 2.2-2 2.2-3.7 0-2.5-2-4.2-4.9-4.2Z"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="lcd-shell">
+          <div class="lcd" id="lcd" data-state="idle" data-mode="chromatic">
+            <div class="lcd-top">
+              <span class="lcd-brand">FT-TUNE <i>//</i> AFINADOR</span>
+              <span class="lcd-state" id="lcd-state">
+                <i class="lamp" aria-hidden="true"></i>
+                <b id="lcd-state-text">EM ESPERA</b>
+              </span>
+            </div>
+
+            <div class="lcd-body">
+              <div class="lcd-readout">
+                <div class="pitch" id="pitch">
+                  <span class="pitch-note" id="pitch-note">–</span>
+                  <span class="pitch-oct" id="pitch-oct">4</span>
+                </div>
+                <div class="pitch-cents" id="pitch-cents">0 ¢</div>
+                <div class="pitch-sub">
+                  <span class="pitch-hz"><b id="pitch-hz">0,0</b> Hz</span>
+                  <span class="pitch-target" id="pitch-target">A4 · 440,0 Hz</span>
+                </div>
+                <div class="strings" id="strings" aria-hidden="true"></div>
+              </div>
+
+              <div class="lcd-gauge" id="lcd-gauge" role="img" aria-label="Desvio em cents">
+                <svg viewBox="0 0 240 128" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="needle-ink" x1="0" y1="1" x2="0" y2="0">
+                      <stop offset="0" stop-color="#d94206" />
+                      <stop offset=".6" stop-color="#ff6b1a" />
+                      <stop offset="1" stop-color="#ffc79a" />
+                    </linearGradient>
+                  </defs>
+                  <path class="gauge-track" d="M56.36 46.36A90 90 0 0 1 183.64 46.36" />
+                  <path class="gauge-zone" id="gauge-zone" d="" />
+                  <g class="gauge-ticks" id="gauge-ticks"></g>
+                  <g class="gauge-needle" id="gauge-needle">
+                    <path d="M120 34 L123.2 106 L116.8 106 Z" fill="url(#needle-ink)" />
+                  </g>
+                  <circle class="gauge-hub" cx="120" cy="110" r="4.6" />
+                  <circle class="gauge-hub-dot" cx="120" cy="110" r="1.6" />
+                  <text class="gauge-label" x="26" y="124" text-anchor="start">−50</text>
+                  <text class="gauge-label" x="214" y="124" text-anchor="end">+50</text>
+                </svg>
+              </div>
+            </div>
+
+            <div class="lcd-data">
+              <div class="data-row"><span>REF.</span><b id="lcd-ref">440,0 Hz</b></div>
+              <div class="data-row"><span>TOL.</span><b id="lcd-tol">±3 ¢</b></div>
+              <div class="data-row"><span>AFINAÇÃO</span><b id="lcd-preset">CROM.</b></div>
+              <div class="data-row"><span>SINAL</span><b id="lcd-confidence">0 %</b></div>
+            </div>
+
+            <div class="lcd-progress" aria-hidden="true"><i id="lcd-progress" data-on="false"></i></div>
+
+            <div class="lcd-foot">
+              <span class="lcd-msg" id="lcd-msg">OUVIR PARA COMEÇAR</span>
+              <span class="lcd-meter" id="lcd-meter" aria-hidden="true"></span>
+            </div>
+
+            <div class="toast" id="toast" role="status" aria-live="polite"></div>
+            <p class="sr-only" id="sr-note" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="knobs" role="group" aria-label="Ajustes de afinação">
+            <div class="knob" id="knob-ref" role="slider" tabindex="0" aria-label="Referência de A4" aria-valuemin="415" aria-valuemax="466" aria-valuenow="440" aria-valuetext="440 hertz">
+              <span class="knob-name">REFERÊNCIA</span>
+              <div class="knob-dial">
+                <svg class="knob-ticks" viewBox="0 0 128 128" aria-hidden="true"></svg>
+                <svg class="knob-arc" viewBox="0 0 128 128" aria-hidden="true">
+                  <circle class="arc-track" cx="64" cy="64" r="52" />
+                  <circle class="arc-value" id="arc-ref" cx="64" cy="64" r="52" />
+                </svg>
+                <div class="knob-cap"><span class="knob-pointer"></span></div>
+              </div>
+              <span class="knob-value"><b id="val-ref">440,0</b><i>Hz</i></span>
+            </div>
+
+            <div class="knob" id="knob-tol" role="slider" tabindex="0" aria-label="Tolerância em cents" aria-valuemin="1" aria-valuemax="10" aria-valuenow="3" aria-valuetext="mais ou menos 3 cents">
+              <span class="knob-name">TOLERÂNCIA</span>
+              <div class="knob-dial">
+                <svg class="knob-ticks" viewBox="0 0 128 128" aria-hidden="true"></svg>
+                <svg class="knob-arc" viewBox="0 0 128 128" aria-hidden="true">
+                  <circle class="arc-track" cx="64" cy="64" r="52" />
+                  <circle class="arc-value" id="arc-tol" cx="64" cy="64" r="52" />
+                </svg>
+                <div class="knob-cap"><span class="knob-pointer"></span></div>
+              </div>
+              <span class="knob-value"><b id="val-tol">3</b><i>¢</i></span>
+            </div>
+
+            <div class="knob" id="knob-smooth" role="slider" tabindex="0" aria-label="Suavização da leitura" aria-valuemin="0" aria-valuemax="100" aria-valuenow="55" aria-valuetext="55 por cento">
+              <span class="knob-name">SUAVIZAÇÃO</span>
+              <div class="knob-dial">
+                <svg class="knob-ticks" viewBox="0 0 128 128" aria-hidden="true"></svg>
+                <svg class="knob-arc" viewBox="0 0 128 128" aria-hidden="true">
+                  <circle class="arc-track" cx="64" cy="64" r="52" />
+                  <circle class="arc-value" id="arc-smooth" cx="64" cy="64" r="52" />
+                </svg>
+                <div class="knob-cap"><span class="knob-pointer"></span></div>
+              </div>
+              <span class="knob-value"><b id="val-smooth">55</b><i>%</i></span>
+            </div>
+          </div>
+
+          <div class="feet">
+            <button class="foot" id="btn-listen" type="button" data-foot="listen" aria-label="Ligar e desligar a escuta do afinador" aria-pressed="false">
+              <span class="foot-led" aria-hidden="true"></span>
+              <span class="foot-body">
+                <span class="foot-cap">
+                  <svg class="foot-icon ico-power" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 3.2v8.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+                    <path d="M6.6 6.7a8.2 8.2 0 1 0 10.8 0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+                  </svg>
+                </span>
+              </span>
+              <span class="foot-title">OUVIR</span>
+              <span class="foot-key">ESPAÇO</span>
+            </button>
+
+            <button class="foot" id="btn-mode" type="button" data-foot="mode" aria-label="Alternar entre modo cromático e modo instrumento">
+              <span class="foot-led" aria-hidden="true"></span>
+              <span class="foot-body">
+                <span class="foot-cap">
+                  <svg class="foot-icon ico-cycle" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 8.4h13.2l-3.4-3.4M20 15.6H6.8l3.4 3.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </span>
+              </span>
+              <span class="foot-title">MODO</span>
+              <span class="foot-key">M</span>
+            </button>
+
+            <button class="foot" id="btn-preset" type="button" data-foot="preset" aria-label="Trocar a afinação do instrumento">
+              <span class="foot-led" aria-hidden="true"></span>
+              <span class="foot-body">
+                <span class="foot-cap">
+                  <svg class="foot-icon ico-fork" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M8.6 3.4v7.2a3.4 3.4 0 0 0 6.8 0V3.4M12 14.6v4.2M9.4 20.4h5.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </span>
+              </span>
+              <span class="foot-title">AFINAÇÃO</span>
+              <span class="foot-key">A</span>
+            </button>
+
+            <button class="foot" id="btn-hold" type="button" data-foot="hold" aria-label="Congelar a leitura na tela" aria-pressed="false">
+              <span class="foot-led" aria-hidden="true"></span>
+              <span class="foot-body">
+                <span class="foot-cap">
+                  <svg class="foot-icon ico-hold" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="7.4" y="5" width="3.1" height="14" rx="1" />
+                    <rect x="13.5" y="5" width="3.1" height="14" rx="1" />
+                  </svg>
+                </span>
+              </span>
+              <span class="foot-title">HOLD</span>
+              <span class="foot-key">H</span>
+            </button>
+          </div>
+        </div>
+
+        <footer class="pedal-foot">
+          <div class="chips">
+            <button class="chip chip-mode" id="chip-mode" type="button" aria-pressed="false" title="Alternar entre modo cromático e modo instrumento">
+              <i></i><span id="chip-mode-label">CROMÁTICO</span>
+            </button>
+            <button class="chip" id="chip-auto" type="button" aria-pressed="true" title="Escolher sozinho a corda mais próxima no modo instrumento">
+              <i></i>AUTO
+            </button>
+            <button class="chip" id="chip-solfejo" type="button" aria-pressed="false" title="Nomear as notas em Dó Ré Mi em vez de C D E">
+              <i></i>DÓ RÉ
+            </button>
+            <button class="chip" id="chip-input" type="button" aria-pressed="false" title="Escolher a entrada de áudio (interface, microfone, pedaleira)">
+              <i></i>IN
+            </button>
+            <button class="chip" id="chip-ref" type="button" aria-pressed="false" title="Calibrar a referência de A4 e a tolerância">
+              <i></i><span id="chip-ref-label">A=440</span>
+            </button>
+          </div>
+          <div class="chips chips-pro">
+            <button class="chip chip-pro" id="chip-tone" type="button" aria-pressed="false" title="Tocar o tom de referência para afinar de ouvido">
+              <i></i>TOM
+            </button>
+            <button class="chip chip-pro" id="chip-history" type="button" aria-pressed="false" title="Últimas notas afinadas nesta sessão">
+              <i></i>HISTÓRICO
+            </button>
+            <button class="chip chip-pro" id="chip-presets" type="button" aria-pressed="false" title="Afinações de guitarra, baixo, violino e ukulele">
+              <i></i>AFINAÇÕES
+            </button>
+            <button class="chip chip-pro" id="chip-finish" type="button" aria-pressed="false" title="Acabamentos do pedal">
+              <i></i><span id="chip-finish-label">ACABAMENTO</span>
+            </button>
+          </div>
+          <div class="hints" aria-hidden="true">
+            <span><kbd>ESPAÇO</kbd> ouvir</span>
+            <span><kbd>M</kbd> modo</span>
+            <span><kbd>A</kbd> afinação</span>
+            <span><kbd>H</kbd> hold</span>
+          </div>
+        </footer>
+      </section>
+
+      <p class="stage-note">
+        <span class="note-dot" aria-hidden="true"></span>
+        Áudio processado no dispositivo · nada é enviado para a nuvem
+      </p>
+    </main>
+
+    <section class="below-fold" aria-labelledby="about-title">
+      <h1 id="about-title">FT-Tune — afinador cromático de precisão no navegador</h1>
+      <p>
+        Abra o app, toque em <b>OUVIR</b> e aproxime o instrumento do microfone. O FT-Tune
+        detecta a altura do som em tempo real e mostra a nota, a oitava e o desvio em
+        <b>cents</b> — a centésima parte de um semitom. A agulha no display indica o caminho:
+        para a esquerda o som está grave, para a direita está agudo, e no centro a corda
+        está afinada dentro da <b>tolerância</b> que você escolher.
+      </p>
+      <p>
+        No modo <b>cromático</b> qualquer nota é reconhecida. No modo <b>instrumento</b> o app
+        usa a afinação escolhida — guitarra, baixo, violino ou ukulele — e aponta a corda
+        certa, com a referência de A4 calibrável de <b>415 a 466 Hz</b>. Todo o processamento
+        acontece no aparelho, dentro do navegador: sem conta, sem servidor e sem enviar áudio
+        para a nuvem. Depois do primeiro carregamento o afinador funciona offline e também
+        pode ser instalado na tela inicial.
+      </p>
+      <p class="below-fold-links">
+        <a href="#ajuda" data-open="help">Como usar</a>
+        <a href="#afinacoes" data-open="presets">Afinações</a>
+        <a href="#calibracao" data-open="settings">Calibração</a>
+        <a href="privacidade/">Privacidade</a>
+        <a href="termos/">Termos</a>
+        <a href="https://flytech.dev">flytech.dev</a>
+      </p>
+    </section>
+
+    <!-- ------------------------------------------------------------- ajuda -->
+    <dialog class="help" id="help-dialog" aria-labelledby="help-title">
+      <div class="help-card">
+        <header class="help-head">
+          <div>
+            <span class="help-kicker">GUIA RÁPIDO</span>
+            <h2 id="help-title">Como usar</h2>
+          </div>
+          <form method="dialog"><button class="icon-btn" type="submit" aria-label="Fechar a ajuda">
+            <svg class="ico-x" viewBox="0 0 24 24" aria-hidden="true"><path d="m6.4 6.4 11.2 11.2M17.6 6.4 6.4 17.6"/></svg>
+          </button></form>
+        </header>
+
+        <div class="help-body">
+          <section>
+            <h3>1. Escute</h3>
+            <p>
+              Toque em <b>OUVIR</b> (ou <kbd>ESPAÇO</kbd>) e permita o microfone. Toque uma corda
+              de cada vez, com o instrumento a um palmo do aparelho. O LED do microfone acende
+              quando há sinal; o medidor no rodapé do display mostra o nível.
+            </p>
+          </section>
+          <section>
+            <h3>2. Leia o display</h3>
+            <p>
+              A letra grande é a nota mais próxima, o número pequeno é a oitava e o valor em
+              cents é o desvio. A agulha vai para a esquerda quando a nota está grave
+              (<b>bemol</b>) e para a direita quando está aguda (<b>sustenido</b>). Quando a
+              leitura entra na tolerância, o display fica <b>AFINADO</b>.
+            </p>
+          </section>
+          <section>
+            <h3>3. Escolha a afinação</h3>
+            <p>
+              <b>MODO</b> alterna entre cromático e instrumento. No modo instrumento,
+              <b>AFINAÇÃO</b> percorre guitarra, baixo, violino e ukulele. Com <b>AUTO</b> ligado
+              o app escolhe a corda mais próxima; desligado, você aponta a corda no display
+              tocando nas bolinhas.
+            </p>
+          </section>
+          <section>
+            <h3>4. Ajuste fino</h3>
+            <ul>
+              <li><b>REFERÊNCIA</b> define o A4 (415–466 Hz). Orquestras costumam usar 442 Hz; o padrão de fábrica é 440 Hz.</li>
+              <li><b>TOLERÂNCIA</b> é a faixa considerada afinada: de 1 ¢ (rígido) a 10 ¢ (tolerante). 3 ¢ é um bom começo.</li>
+              <li><b>SUAVIZAÇÃO</b> filtra a agulha. Pouca suavização responde rápido a bends; muita suavização estabiliza a leitura de cordas graves.</li>
+              <li><b>HOLD</b> congela a leitura para conferir com calma.</li>
+            </ul>
+          </section>
+          <section>
+            <h3>Atalhos</h3>
+            <ul>
+              <li><kbd>ESPAÇO</kbd> liga e desliga a escuta.</li>
+              <li><kbd>M</kbd> troca o modo · <kbd>A</kbd> troca a afinação · <kbd>H</kbd> congela a leitura.</li>
+              <li>Nos knobs: arraste na vertical, use a roda do mouse, as setas (com <kbd>SHIFT</kbd> para passo fino) e clique duplo para o padrão.</li>
+            </ul>
+          </section>
+          <section>
+            <h3>Dicas de precisão</h3>
+            <ul>
+              <li>Afinar com a corda solta e o captador limpo evita leituras falsas de harmônicos.</li>
+              <li>Cordas graves pedem mais suavização e um toque mais firme: o ataque curto confunde o detector.</li>
+              <li>Se o ambiente for barulhento, aproxime o instrumento e desligue ventiladores ou ar-condicionado.</li>
+            </ul>
+          </section>
+        </div>
+
+        <footer class="help-foot">
+          <span class="help-foot-note">Afinador cromático FT-Tune</span>
+          <form method="dialog"><button class="help-ok" type="submit">Entendi</button></form>
+        </footer>
+      </div>
+    </dialog>
+
+    <!-- ----------------------------------------------------------- entrada -->
+    <dialog class="help input" id="input-dialog" aria-labelledby="input-title">
+      <div class="help-card">
+        <header class="help-head">
+          <div>
+            <span class="help-kicker">FONTE DE ÁUDIO</span>
+            <h2 id="input-title">Entrada</h2>
+          </div>
+          <form method="dialog"><button class="icon-btn" type="submit" aria-label="Fechar entrada de áudio">
+            <svg class="ico-x" viewBox="0 0 24 24" aria-hidden="true"><path d="m6.4 6.4 11.2 11.2M17.6 6.4 6.4 17.6"/></svg>
+          </button></form>
+        </header>
+
+        <div class="help-body input-body">
+          <p class="input-status" id="input-status">Verificando dispositivos…</p>
+          <div class="input-list" id="input-list"></div>
+          <div class="input-tools">
+            <button class="input-btn" id="input-refresh" type="button">Atualizar</button>
+          </div>
+          <p class="input-hint">
+            Use a interface de áudio quando tiver uma: o sinal direto do instrumento é mais
+            estável que o microfone do aparelho. A escolha fica salva neste navegador.
+          </p>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- --------------------------------------------------------- calibração -->
+    <dialog class="help" id="settings-dialog" aria-labelledby="settings-title">
+      <div class="help-card">
+        <header class="help-head">
+          <div>
+            <span class="help-kicker">CALIBRAÇÃO</span>
+            <h2 id="settings-title">Referência</h2>
+          </div>
+          <form method="dialog"><button class="icon-btn" type="submit" aria-label="Fechar calibração">
+            <svg class="ico-x" viewBox="0 0 24 24" aria-hidden="true"><path d="m6.4 6.4 11.2 11.2M17.6 6.4 6.4 17.6"/></svg>
+          </button></form>
+        </header>
+
+        <div class="help-body">
+          <section class="set-block">
+            <h3>A4 de referência</h3>
+            <p class="set-hint">Padrão de concerto: <b>440 Hz</b>. Orquestras europeias usam 442 ou 443 Hz.</p>
+            <div class="seg-btns" id="ref-btns" role="group" aria-label="Referências de A4"></div>
+          </section>
+          <section class="set-block">
+            <h3>Tolerância</h3>
+            <p class="set-hint">Faixa em cents que o display considera afinada.</p>
+            <div class="seg-btns" id="tol-btns" role="group" aria-label="Tolerância em cents"></div>
+          </section>
+          <section class="set-block">
+            <h3>Nomenclatura</h3>
+            <div class="set-row">
+              <button class="set-toggle" id="set-solfejo" type="button" aria-pressed="false">
+                Notas em <b>Dó Ré Mi</b>
+              </button>
+              <span class="set-hint">Desligado: C D E F G A B.</span>
+            </div>
+          </section>
+          <section class="set-block">
+            <h3>Restaurar</h3>
+            <div class="set-row">
+              <button class="pro-btn" id="set-reset" type="button">Voltar ao padrão</button>
+              <span class="set-hint">A4 440 Hz · tolerância ±3 ¢ · suavização 55 %.</span>
+            </div>
+          </section>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- ---------------------------------------------------- tom de referência -->
+    <dialog class="help" id="tone-dialog" aria-labelledby="tone-title">
+      <div class="help-card">
+        <header class="help-head">
+          <div>
+            <span class="help-kicker">AFINAR DE OUVIDO</span>
+            <h2 id="tone-title">Tom de referência</h2>
+          </div>
+          <form method="dialog"><button class="icon-btn" type="submit" aria-label="Fechar o tom de referência">
+            <svg class="ico-x" viewBox="0 0 24 24" aria-hidden="true"><path d="m6.4 6.4 11.2 11.2M17.6 6.4 6.4 17.6"/></svg>
+          </button></form>
+        </header>
+
+        <div class="help-body tone-body">
+          <p class="set-hint">
+            Toque uma nota para ouvir a referência. Use fones para não alimentar o
+            microfone com o próprio tom.
+          </p>
+          <div class="tone-notes" id="tone-notes" role="group" aria-label="Notas de referência"></div>
+          <div class="tone-bar">
+            <button class="pro-btn" id="tone-oct-down" type="button" aria-label="Oitava abaixo">− oitava</button>
+            <span class="pro-readout" id="tone-oct" aria-live="off">4</span>
+            <button class="pro-btn" id="tone-oct-up" type="button" aria-label="Oitava acima">+ oitava</button>
+          </div>
+          <div class="tone-bar">
+            <label class="tone-label" for="tone-vol">Volume</label>
+            <input class="pro-range" id="tone-vol" type="range" min="0" max="100" step="5" value="35" />
+            <span class="pro-readout" id="tone-vol-label">35 %</span>
+          </div>
+          <div class="tone-bar">
+            <button class="pro-btn" id="tone-stop" type="button">Parar o tom</button>
+            <span class="set-hint" id="tone-status">Nenhum tom tocando.</span>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- ----------------------------------------------------------- histórico -->
+    <dialog class="help" id="history-dialog" aria-labelledby="history-title">
+      <div class="help-card">
+        <header class="help-head">
+          <div>
+            <span class="help-kicker">SESSÃO ATUAL</span>
+            <h2 id="history-title">Histórico</h2>
+          </div>
+          <form method="dialog"><button class="icon-btn" type="submit" aria-label="Fechar o histórico">
+            <svg class="ico-x" viewBox="0 0 24 24" aria-hidden="true"><path d="m6.4 6.4 11.2 11.2M17.6 6.4 6.4 17.6"/></svg>
+          </button></form>
+        </header>
+
+        <div class="help-body">
+          <p class="set-hint">Cada nota que fica afinada dentro da tolerância é registrada aqui.</p>
+          <ul class="hist-list" id="hist-list"></ul>
+          <div class="set-row">
+            <button class="pro-btn" id="hist-clear" type="button">Limpar histórico</button>
+            <span class="set-hint" id="hist-status">Nenhuma nota registrada.</span>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- ------------------------------------------------------------ afinações -->
+    <dialog class="help" id="presets-dialog" aria-labelledby="presets-title">
+      <div class="help-card">
+        <header class="help-head">
+          <div>
+            <span class="help-kicker">BIBLIOTECA</span>
+            <h2 id="presets-title">Afinações</h2>
+          </div>
+          <form method="dialog"><button class="icon-btn" type="submit" aria-label="Fechar as afinações">
+            <svg class="ico-x" viewBox="0 0 24 24" aria-hidden="true"><path d="m6.4 6.4 11.2 11.2M17.6 6.4 6.4 17.6"/></svg>
+          </button></form>
+        </header>
+
+        <div class="help-body">
+          <p class="set-hint">Escolha a afinação; o modo vai para instrumento automaticamente.</p>
+          <div class="preset-list" id="preset-list"></div>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- ---------------------------------------------------------- acabamento -->
+    <dialog class="help" id="finish-dialog" aria-labelledby="finish-title">
+      <div class="help-card">
+        <header class="help-head">
+          <div>
+            <span class="help-kicker">HARDWARE</span>
+            <h2 id="finish-title">Acabamento</h2>
+          </div>
+          <form method="dialog"><button class="icon-btn" type="submit" aria-label="Fechar os acabamentos">
+            <svg class="ico-x" viewBox="0 0 24 24" aria-hidden="true"><path d="m6.4 6.4 11.2 11.2M17.6 6.4 6.4 17.6"/></svg>
+          </button></form>
+        </header>
+
+        <div class="help-body">
+          <p class="set-hint">Só o metal do pedal muda: o display e a tipografia continuam os mesmos.</p>
+          <div class="finish-list" id="finish-list"></div>
+          <p class="set-hint" id="finish-status">Classic · metal escovado com acento laranja.</p>
+        </div>
+      </div>
+    </dialog>
+
+    <noscript>
+      <div class="noscript">O FT-Tune precisa de JavaScript e de acesso ao microfone para detectar a afinação.</div>
+    </noscript>
+
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>
