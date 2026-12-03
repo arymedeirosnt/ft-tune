@@ -46,3 +46,30 @@ jobs:
           publish_dir: ./dist/web/ft-tune
           force_orphan: false
           commit_message: 'deploy: publica o build de ${{ github.sha }}'
+
+      # Cópia direta para o Hostinger. Ativa só quando a chave existe nos
+      # secrets do repositório (Settings → Secrets → Actions):
+      #   HOSTINGER_SSH_HOST, HOSTINGER_SSH_USER, HOSTINGER_SSH_KEY
+      #   HOSTINGER_SSH_PORT (65002 por padrão), HOSTINGER_SSH_PATH (public_html/ft-tune)
+      - name: Prepara a chave SSH
+        if: ${{ secrets.HOSTINGER_SSH_KEY != '' }}
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.HOSTINGER_SSH_KEY }}
+
+      - name: Copia os fontes por SCP
+        if: ${{ secrets.HOSTINGER_SSH_KEY != '' }}
+        env:
+          HOSTINGER_SSH_HOST: ${{ secrets.HOSTINGER_SSH_HOST }}
+          HOSTINGER_SSH_USER: ${{ secrets.HOSTINGER_SSH_USER }}
+          HOSTINGER_SSH_PORT: ${{ secrets.HOSTINGER_SSH_PORT }}
+          HOSTINGER_SSH_PATH: ${{ secrets.HOSTINGER_SSH_PATH }}
+        run: |
+          set -euo pipefail
+          if [ -z "${HOSTINGER_SSH_HOST:-}" ] || [ -z "${HOSTINGER_SSH_USER:-}" ]; then
+            echo "::notice title=SCP ignorado::Configure HOSTINGER_SSH_HOST e HOSTINGER_SSH_USER."
+            exit 0
+          fi
+          export HOSTINGER_SSH_PORT="${HOSTINGER_SSH_PORT:-65002}"
+          export HOSTINGER_SSH_PATH="${HOSTINGER_SSH_PATH:-public_html/ft-tune}"
+          node scripts/deploy-scp.mjs

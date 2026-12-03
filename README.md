@@ -90,6 +90,33 @@ O pacote mantém o prefixo `ft-tune/`: extraído dentro de `public_html/`, cai
 exatamente onde a URL canônica espera. Serve tanto para o pull do Hostinger
 quanto para upload manual pelo File Manager ou FTP.
 
+### Cópia direta por SSH (SCP)
+
+Com a chave SSH do Hostinger configurada, o mesmo workflow copia os arquivos
+para `public_html/ft-tune/` depois do build — sem pull manual. Cadastre em
+**Settings → Secrets and variables → Actions**:
+
+| Secret | Exemplo |
+|---|---|
+| `HOSTINGER_SSH_KEY` | conteúdo da chave privada (`-----BEGIN OPENSSH PRIVATE KEY-----…`) |
+| `HOSTINGER_SSH_HOST` | `123.45.67.89` (host do hPanel em SSH Access) |
+| `HOSTINGER_SSH_USER` | `u123456789` |
+| `HOSTINGER_SSH_PORT` | `65002` (opcional, é o padrão) |
+| `HOSTINGER_SSH_PATH` | `public_html/ft-tune` (opcional, é o padrão) |
+
+A chave pública correspondente precisa estar autorizada no hPanel
+(**Avançado → Acesso SSH → Chaves SSH**). Sem os secrets, o passo é ignorado e
+vale o caminho da branch `deploy`/zip.
+
+Para publicar da máquina local, as mesmas variáveis podem ficar num
+`.env.deploy` na raiz (fora do Git):
+
+```bash
+pnpm build:web
+pnpm deploy:scp --dry-run   # mostra os comandos
+pnpm deploy:scp             # rsync -az --delete (cai para scp se não houver rsync)
+```
+
 ## Limites conhecidos
 
 - Cordas muito graves (abaixo de ~38 Hz) e instrumentos com muita percussão

@@ -76,6 +76,10 @@ Playwright usa o Edge instalado, no CI o Chromium do Playwright.
   `dist/web/ft-tune/` na branch `deploy`; o Hostinger faz pull dessa branch.
   Não usar `force_orphan` — o pull de lá precisa ser fast-forward.
 - `flytech.dev/ft-tune/` só muda depois desse pull: build local não publica.
+- Deploy direto por SSH: `scripts/deploy-scp.mjs` (rsync `-az --delete`, com
+  fallback para `scp`) roda no CI quando `HOSTINGER_SSH_KEY`, `HOSTINGER_SSH_HOST`
+  e `HOSTINGER_SSH_USER` existem nos secrets, e localmente via `pnpm deploy:scp`
+  lendo `.env.deploy`. A chave pública precisa estar autorizada no hPanel.
 
 Persistência: `localStorage['fttune.settings.v1']` (a última escolha é gravada
 no `pagehide`) e `localStorage['fttune.theme']`.

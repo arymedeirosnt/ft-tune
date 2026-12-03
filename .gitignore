@@ -6,3 +6,5 @@ blob-report/
 .DS_Store
 Thumbs.db
 *.log
+# credenciais do deploy local (HOSTINGER_SSH_*)
+.env.deploy

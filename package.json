@@ -12,6 +12,7 @@
     "icons": "node scripts/make-icons.mjs",
     "audio:fixtures": "node scripts/make-fixtures.mjs",
     "build:web": "node scripts/package-web.mjs",
+    "deploy:scp": "node scripts/deploy-scp.mjs",
     "cap:sync": "cap sync"
   },
   "devDependencies": {
