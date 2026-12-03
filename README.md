@@ -6,6 +6,8 @@ afinar. Roda 100% no dispositivo: o microfone nunca sai do navegador.
 
 [![Testes](https://github.com/arymedeirosnt/ft-tune/actions/workflows/test.yml/badge.svg)](https://github.com/arymedeirosnt/ft-tune/actions/workflows/test.yml)
 
+**[Ao vivo em flytech.dev/ft-tune →](https://flytech.dev/ft-tune/)**
+
 ![FT-Tune no desktop](docs/shots/desktop.png)
 
 ## O que ele faz
